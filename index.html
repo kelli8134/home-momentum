@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f1ea">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Home Momentum</title>
+<style>
+:root{--bg:#f7f1ea;--card:#fffdfa;--ink:#2e2a27;--muted:#746b64;--accent:#8f6f5c;--accent2:#eadfd4;--line:#e7dbd1;--good:#55725b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.wrap{max-width:760px;margin:auto;padding:18px 16px 100px}h1{margin:4px 0;font-size:29px}h2{margin:0 0 10px;font-size:21px}h3{font-size:17px;margin:16px 0 8px}
+.sub,.mini{color:var(--muted)}.sub{margin:4px 0 18px}.mini{font-size:13px;line-height:1.4}.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;margin:14px 0;box-shadow:0 8px 24px rgba(70,50,35,.05)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pill,.btn,input,select{border:1px solid var(--line);background:white;color:var(--ink);border-radius:14px;padding:11px;font-size:15px}
+.pill{flex:1;min-width:95px}.pill.active{background:var(--accent2);border-color:#cbb5a4;font-weight:700}.btn{font-weight:700}.full{width:100%}.primary{background:var(--accent);border-color:var(--accent);color:white}.soft{background:#f3ebe4}.hidden{display:none}
+.task{border:1px solid var(--line);border-radius:17px;padding:14px;margin:10px 0}.tag{display:inline-block;background:#f3ebe4;border-radius:999px;padding:5px 8px;margin:5px 4px 0 0;font-size:12px;color:#665d56}
+.quote{font-size:18px;line-height:1.45}.good{color:var(--good);font-weight:700}.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,253,250,.96);border-top:1px solid var(--line);padding:9px 12px calc(9px + env(safe-area-inset-bottom));z-index:5}.navin{max-width:760px;margin:auto;display:flex;gap:7px}.nav .btn{flex:1;font-size:13px}
+label{font-size:14px;font-weight:700}input,select{width:100%;margin:5px 0 10px}.check{display:flex;align-items:center;gap:8px;padding:7px 0}.check input{width:auto;margin:0}
+.planSlot{padding:12px;border:1px dashed #ccb9aa;border-radius:15px;margin:8px 0}.dangerless{background:#faf5f0;padding:12px;border-radius:15px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><div><h1>Home Momentum</h1><p class="sub">Your home has a rotation. You don't have a backlog.</p></div><div class="good" id="wins">0 wins</div></div>
+
+<section class="card" id="checkin">
+<h2>How do you feel right now?</h2>
+<p class="mini">Change this anytime. Your next suggestions will adjust.</p>
+<h3>Energy</h3><div class="grid3" data-single="energy"><button class="pill" data-v="low">Low</button><button class="pill active" data-v="medium">Medium</button><button class="pill" data-v="high">High</button></div>
+<h3>Mood</h3><div class="grid3" data-single="mood"><button class="pill" data-v="stuck">Unmotivated</button><button class="pill active" data-v="neutral">Neutral</button><button class="pill" data-v="ready">Ready</button></div>
+<h3>What works physically right now?</h3>
+<div id="limits">
+<label class="check"><input type="checkbox" value="sitting"> Prefer sitting activities</label>
+<label class="check"><input type="checkbox" value="shortstand"> Short periods of standing</label>
+<label class="check"><input type="checkbox" value="nolongstand"> Avoid prolonged standing</label>
+<label class="check"><input type="checkbox" value="nobend"> Avoid prolonged bending</label>
+<label class="check"><input type="checkbox" value="nolift"> Avoid lifting</label>
+<label class="check"><input type="checkbox" value="walking"> Light walking is okay</label>
+<label class="check"><input type="checkbox" value="active"> More active tasks are okay</label>
+</div>
+<button class="btn primary full" id="saveCheck">Use this check-in</button>
+</section>
+
+<section class="card">
+<h2>Today's intention</h2>
+<p class="mini">Plan as little as one thing. Three is the maximum—not the expectation.</p>
+<label>How do you want to approach today?</label>
+<select id="goalType">
+<option value="flex">Decide as I go</option><option value="tasks">Complete a number of tasks</option><option value="time">Spend a certain amount of time</option>
+</select>
+<div id="goalDetail"></div>
+<button class="btn soft full" id="saveGoal">Save today's intention</button>
+</section>
+
+<section class="card">
+<h2>Today's plan</h2>
+<p class="mini">Only chosen tasks appear here. Due tasks stay quietly in the rotation.</p>
+<div id="plan"></div>
+<button class="btn primary full" id="suggest">Find something that fits now</button>
+</section>
+
+<section class="card hidden" id="suggestions">
+<h2>Choose one</h2>
+<p class="quote" id="prompt"></p><div id="suggestList"></div>
+<button class="btn soft full" id="different">None of these sound good</button>
+</section>
+
+<section class="card hidden" id="doing">
+<h2 id="doingName"></h2><p class="mini" id="doingMeta"></p>
+<div class="row"><button class="btn soft" id="timerChoice">⏱ Timer</button><button class="btn soft" id="goalChoice">✓ Finish goal</button><button class="btn soft" id="modify">Make easier</button></div>
+<div id="timerBox" class="hidden"><label>Minutes</label><input id="mins" type="number" min="1" max="90" value="10"><div class="quote" id="clock">10:00</div><button class="btn primary full" id="start">Start</button></div>
+<br><button class="btn primary full" id="complete">Mark complete</button>
+<button class="btn soft full" id="snooze" style="margin-top:8px">Not today / Snooze</button>
+</section>
+
+<section class="card hidden" id="reward"><h2>Done ✓</h2><p class="quote" id="rewardText"></p><div class="dangerless"><b>You can stop here.</b><div class="mini">Anything else you do today is a choice, not a debt.</div></div><br><button class="btn primary full" id="later">Return to today's plan</button></section>
+
+<section class="card">
+<h2>My areas</h2><div id="areas"></div>
+<div class="row"><input id="newArea" placeholder="Add an area, e.g. Craft Room"><button class="btn soft" id="addArea">+ Add</button></div>
+</section>
+
+<section class="card">
+<h2>Add a custom task</h2>
+<label>Task</label><input id="ctName" placeholder="e.g. Shred papers">
+<label>Area</label><select id="ctArea"></select>
+<label>Type</label><select id="ctType"><option>Maintenance</option><option>Progress</option><option>Quick win</option></select>
+<label>Energy</label><select id="ctEnergy"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select>
+<label>Best position</label><select id="ctPosition"><option value="sitting">Sitting</option><option value="mixed">Sitting or standing</option><option value="standing">Standing</option><option value="active">Active</option></select>
+<label>Frequency</label><select id="ctFreq"><option value="daily">Daily</option><option value="3days">Every 2–3 days</option><option value="weekly">Weekly</option><option value="biweekly">Every 2 weeks</option><option value="monthly">Monthly</option><option value="needed">As needed</option><option value="choice">Only when I choose it</option></select>
+<button class="btn primary full" id="addTask">Add task</button>
+</section>
+</div>
+
+<div class="nav"><div class="navin"><button class="btn soft" onclick="document.getElementById('checkin').scrollIntoView({behavior:'smooth'})">Check in again</button><button class="btn soft" id="homeBtn">Today's plan</button></div></div>
+
+<script>
+const defaults=[
+{name:"Vacuum main living area",area:"Living Room",type:"Maintenance",energy:"medium",position:"standing",freq:"weekly",last:0},
+{name:"Wipe kitchen counters",area:"Kitchen",type:"Maintenance",energy:"low",position:"standing",freq:"daily",last:0},
+{name:"Clean one bathroom surface",area:"Bathroom",type:"Maintenance",energy:"medium",position:"standing",freq:"weekly",last:0},
+{name:"Put away 5 things",area:"Whole House",type:"Quick win",energy:"low",position:"mixed",freq:"needed",last:0},
+{name:"Sort 10 items from one storage tub",area:"Storage",type:"Progress",energy:"low",position:"sitting",freq:"choice",last:0},
+{name:"Organize one garage shelf",area:"Garage",type:"Progress",energy:"medium",position:"standing",freq:"monthly",last:0},
+{name:"Do one load of laundry",area:"Laundry",type:"Maintenance",energy:"medium",position:"mixed",freq:"needed",last:0},
+{name:"Shred papers for 10 minutes",area:"Whole House",type:"Progress",energy:"low",position:"sitting",freq:"choice",last:0}
+];
+const initial={energy:"medium",mood:"neutral",limits:[],wins:0,goal:{type:"flex",value:1},areas:["Kitchen","Bathroom","Bedroom","Living Room","Laundry","Garage","Storage","Outdoors","Whole House"],tasks:defaults,plan:[],snoozed:[]};
+let S=JSON.parse(localStorage.getItem("hm-v2")||"null")||initial, current=null, interval=null;
+const $=x=>document.getElementById(x); const save=()=>{localStorage.setItem("hm-v2",JSON.stringify(S));render();};
+function render(){
+ $("wins").textContent=`${S.wins} win${S.wins==1?"":"s"}`;
+ document.querySelectorAll("[data-single]").forEach(g=>g.querySelectorAll("button").forEach(b=>b.classList.toggle("active",S[g.dataset.single]===b.dataset.v)));
+ document.querySelectorAll("#limits input").forEach(c=>c.checked=S.limits.includes(c.value));
+ $("areas").innerHTML=S.areas.map(a=>`<span class="tag">${a}</span>`).join("");
+ $("ctArea").innerHTML=S.areas.map(a=>`<option>${a}</option>`).join("");
+ $("plan").innerHTML=S.plan.length?S.plan.map((t,i)=>`<div class="planSlot"><b>${t.name}</b><div class="mini">${t.area} • ${t.type}</div><button class="btn soft" onclick="beginPlan(${i})">Start</button> <button class="btn soft" onclick="removePlan(${i})">Remove</button></div>`).join(""):`<div class="planSlot"><b>Nothing scheduled yet.</b><div class="mini">That's okay. Choose something when you're ready.</div></div>`;
+}
+document.querySelectorAll("[data-single] button").forEach(b=>b.onclick=()=>{S[b.parentElement.dataset.single]=b.dataset.v;save();});
+$("saveCheck").onclick=()=>{S.limits=[...document.querySelectorAll("#limits input:checked")].map(x=>x.value);save();$("checkin").querySelector(".mini").textContent="Check-in updated. Your next suggestions will use this.";};
+$("goalType").onchange=()=>{let v=$("goalType").value;$("goalDetail").innerHTML=v==="tasks"?'<label>Tasks today (1–3)</label><input id="goalVal" type="number" min="1" max="3" value="1">':v==="time"?'<label>Minutes today</label><input id="goalVal" type="number" min="5" max="180" value="20">':'<p class="mini">No commitment. Ask for a suggestion whenever you feel ready.</p>';};$("goalType").onchange();
+$("saveGoal").onclick=()=>{let type=$("goalType").value,val=$("goalVal")?+$("goalVal").value:1;if(type==="tasks")val=Math.min(3,Math.max(1,val));S.goal={type,value:val};save();};
+function dueScore(t){const days={daily:1,"3days":3,weekly:7,biweekly:14,monthly:30}[t.freq];if(!days)return t.freq==="needed"?2:1;return t.last?Math.min(5,(Date.now()-t.last)/86400000/days):4;}
+function fits(t){if(S.energy==="low"&&t.energy==="high")return false;if(S.limits.includes("sitting")&&["standing","active"].includes(t.position))return false;if(S.limits.includes("nolongstand")&&t.position==="standing")return false;if(!S.limits.includes("active")&&t.position==="active")return false;return !S.snoozed.includes(t.name);}
+function getSuggestions(randomize=false){let arr=S.tasks.filter(fits).map(t=>({...t,score:dueScore(t)+(t.type==="Quick win"?0.8:0)}));arr.sort((a,b)=>randomize?Math.random()-.5:b.score-a.score);let chosen=[];for(const type of ["Maintenance","Progress","Quick win"]){let x=arr.find(t=>t.type===type&&!chosen.some(c=>c.name===t.name));if(x)chosen.push(x);}for(const x of arr)if(chosen.length<3&&!chosen.some(c=>c.name===x.name))chosen.push(x);return chosen.slice(0,3);}
+function showSuggestions(randomize=false){$("prompt").textContent=S.mood==="stuck"?"No big list. Just pick the one that feels least difficult.":"Here are three options that fit right now. You only need to choose one.";let a=getSuggestions(randomize);$("suggestList").innerHTML=a.map((t,i)=>`<div class="task"><b>${t.name}</b><div><span class="tag">${t.type}</span><span class="tag">${t.area}</span><span class="tag">${t.position}</span></div><p class="mini">${t.freq==="choice"?"Available when you want it":t.freq==="needed"?"As needed":t.freq+" rotation"}</p><button class="btn primary full" onclick="pickSuggestion(${i},${randomize})">Choose this</button></div>`).join("");window._sugs=a;$("suggestions").classList.remove("hidden");$("suggestions").scrollIntoView({behavior:"smooth"});}
+$("suggest").onclick=()=>showSuggestions(false);$("different").onclick=()=>showSuggestions(true);
+window.pickSuggestion=(i)=>{let t=window._sugs[i];if(S.plan.length>=3){alert("You already have three tasks planned. Let's leave some breathing room.");return;}S.plan.push(t);save();begin(t);};
+window.beginPlan=i=>begin(S.plan[i]);window.removePlan=i=>{S.plan.splice(i,1);save();};
+function begin(t){current=t;$("doingName").textContent=t.name;$("doingMeta").textContent=`${t.area} • ${t.type} • ${t.position}`;$("doing").classList.remove("hidden");$("timerBox").classList.add("hidden");$("doing").scrollIntoView({behavior:"smooth"});}
+$("timerChoice").onclick=()=>$("timerBox").classList.remove("hidden");$("goalChoice").onclick=()=>$("timerBox").classList.add("hidden");
+$("modify").onclick=()=>{if(current){$("doingName").textContent="Do the easiest useful part of: "+current.name.toLowerCase();$("doingMeta").textContent="Modified task • stopping after the smaller goal still counts";}};
+$("start").onclick=()=>{clearInterval(interval);let r=(+$("mins").value||10)*60;interval=setInterval(()=>{r--;let m=Math.floor(r/60),s=r%60;$("clock").textContent=`${m}:${String(s).padStart(2,"0")}`;if(r<=0){clearInterval(interval);$("clock").textContent="Done ✓";}},1000);};
+$("complete").onclick=()=>{if(!current)return;clearInterval(interval);let original=S.tasks.find(t=>t.name===current.name);if(original)original.last=Date.now();S.plan=S.plan.filter(t=>t.name!==current.name);S.wins++;save();let msgs=["Done. You made progress without having to do everything.","That was enough. You can come back later if you want to.","One useful thing is still one useful thing.","You matched the task to the day instead of forcing the day to match the task."];$("rewardText").textContent=msgs[Math.floor(Math.random()*msgs.length)];$("reward").classList.remove("hidden");$("reward").scrollIntoView({behavior:"smooth"});};
+$("snooze").onclick=()=>{if(current){S.snoozed.push(current.name);S.plan=S.plan.filter(t=>t.name!==current.name);save();$("doing").classList.add("hidden");}};
+$("later").onclick=()=>{ $("reward").classList.add("hidden");document.querySelectorAll(".card")[2].scrollIntoView({behavior:"smooth"});};
+$("addArea").onclick=()=>{let a=$("newArea").value.trim();if(a&&!S.areas.includes(a)){S.areas.push(a);$("newArea").value="";save();}};
+$("addTask").onclick=()=>{let n=$("ctName").value.trim();if(!n)return;S.tasks.push({name:n,area:$("ctArea").value,type:$("ctType").value,energy:$("ctEnergy").value,position:$("ctPosition").value,freq:$("ctFreq").value,last:0});$("ctName").value="";save();};
+$("homeBtn").onclick=()=>document.querySelectorAll(".card")[2].scrollIntoView({behavior:"smooth"});
+render();
+if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js");
+</script>
+</body></html>
